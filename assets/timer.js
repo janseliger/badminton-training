@@ -167,12 +167,12 @@
       if (e.type === "done") {
         st.dataset.ph = "done"; $("chip").textContent = "Geschafft"; $("partl").textContent = "";
         $("lead").textContent = "Gut gemacht"; $("name").textContent = "Einheit beendet"; $("dose").textContent = `${Math.round(TOTAL / 60)} Minuten`;
-        $("explain").hidden = true; $("num").textContent = "✓"; $("ringsub").textContent = "";
+        $("explain").hidden = true; $("media").hidden = true; $("num").textContent = "✓"; $("ringsub").textContent = "";
         $("play").textContent = "Start"; running = false;
         Object.values(P).forEach(r => { try { r.ok && r.yt.pauseVideo(); } catch (err) {} });
         markPlan(); update(); return;
       }
-      $("explain").hidden = false;
+      $("explain").hidden = false; $("media").hidden = false;
       const s = e.s, isW = e.type === "work";
       st.dataset.ph = isW ? "work" : (e.label === "Wechsel" ? "switch" : "rest");
       $("chip").textContent = isW ? "Übung" : e.label;

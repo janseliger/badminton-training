@@ -159,5 +159,46 @@ body{margin:0;-webkit-text-size-adjust:100%}
 .figbox canvas{display:block;width:100%;height:100%}
 .figbox video{display:block;width:100%;height:100%;object-fit:contain;border-radius:6px;background:#000}
 .figbox [hidden]{display:none}
-@media (max-width:560px){.figbox{aspect-ratio:4/3}}
 .figbox{--fig-muted:var(--muted)}
+
+/* Training am Handy/Tablet: Uhr, Video und Tasten auf einen Blick */
+.media{display:grid;gap:10px;margin:0 6px;min-width:0}
+.media .figbox,.media .player{border-radius:6px}
+.stage>.ctrl{position:sticky;bottom:0;z-index:5;background:var(--surface);margin:0 -2px;padding:8px 8px max(8px,env(safe-area-inset-bottom,0px));border-radius:6px}
+@media (max-width:560px){
+  .wrap{padding-block:10px 24px;gap:12px}
+  .head{gap:2px 12px}.head .meta{display:none}.back{margin-bottom:2px}
+  h1{font-size:24px}
+  .board{grid-template-columns:auto minmax(0,1fr);gap:12px}
+  .ring{width:96px}.ring .num{font-size:40px}.ring .sub{font-size:10px;bottom:16%}
+  .name{font-size:24px}.dose{font-size:17px;line-height:1.25}.lead{font-size:12px}
+  .media{margin:0}
+  .stage>.ctrl{margin:0 -6px;padding-inline:6px}
+  .viewsw button{min-height:32px;padding:4px 12px;font-size:14px}
+}
+/* Querformat (Tablet quer, Handy quer): Video links groß, Uhr rechts, Ablauf darunter */
+@media (orientation:landscape) and (max-height:900px) and (hover:none), (orientation:landscape) and (max-height:520px){
+  .grid{grid-template-columns:minmax(0,1fr)}
+  .stage{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);grid-template-areas:"prog prog" "media top" "media board" "ctrl ctrl" "explain explain" "keys keys";align-items:start;gap:12px 20px}
+  .prog{grid-area:prog}.top{grid-area:top;align-self:end}.board{grid-area:board;grid-template-columns:auto minmax(0,1fr);align-items:center}
+  .media{grid-area:media;margin:0}.stage>.ctrl{grid-area:ctrl}.explain{grid-area:explain}.keys{grid-area:keys}
+  .ring{width:clamp(96px,15vw,170px)}.ring .num{font-size:clamp(40px,6.5vw,68px)}
+  .name{font-size:clamp(22px,3.2vw,38px)}.dose{font-size:clamp(16px,1.9vw,22px);line-height:1.25}
+  .stage[data-ph] .media[hidden]+.ctrl{grid-column:1/-1}
+  .name{hyphens:manual;overflow-wrap:normal}
+  .figbox{width:min(100%,calc((100svh - 190px)*16/9));justify-self:center}
+}
+@media (orientation:landscape) and (max-height:520px){
+  .wrap{padding-block:8px 20px;gap:10px}
+  .head{flex-wrap:nowrap;align-items:center}.head>div{display:flex;align-items:baseline;gap:14px}.head .meta{display:none}
+  h1{font-size:22px}.back{margin:0}
+  .stage{padding:12px;gap:8px 16px}
+  .prog .row{display:none}
+  .board{gap:10px}.ring .sub{font-size:10px;bottom:16%}
+  .viewsw button{min-height:30px;padding:3px 10px;font-size:13px}
+  .ctrl .btn{min-height:42px;padding:6px 12px;font-size:16px}
+  .ctrl .btn.main{min-width:110px}
+  .figbox{width:min(100%,calc((100svh - 165px)*16/9))}
+  .head h1{display:none}.wrap{padding-top:4px}
+  .ctrl .tog{font-size:13px}
+}

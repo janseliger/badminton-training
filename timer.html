@@ -8,11 +8,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="assets/style.css?v=36">
+<link rel="stylesheet" href="assets/style.css?v=37">
 </head>
 <body>
 <div class="wrap">
-  <header>
+  <header class="head">
     <div>
       <a class="back" href="./">← Alle Einheiten</a>
       <h1 id="title">Training</h1>
@@ -42,20 +42,13 @@
         </div>
       </div>
 
-      <div class="explain" id="explain">
+      <div class="media" id="media">
         <div class="viewsw" role="group" aria-label="Erklärung als">
           <button type="button" id="mFig" aria-pressed="true">Figur</button>
           <button type="button" id="mVid" aria-pressed="false">Video</button>
         </div>
         <div class="figbox" id="figbox"><canvas id="figc" aria-label="Animierte Figur zur Übung"></canvas><video id="clipv" muted playsinline loop autoplay preload="auto" hidden aria-label="Videoclip zur Übung"></video></div>
         <div class="player" id="player" hidden></div>
-        <a class="vid" id="vid" href="#" target="_blank" rel="noopener">
-          <span class="play" aria-hidden="true"></span>
-          <span><b id="vidt">Video ansehen</b><span id="vids"></span></span>
-        </a>
-        <p><span class="k">So geht's</span><span id="how"></span></p>
-        <p id="focusP"><span class="k">Darauf achten</span><span id="focus"></span></p>
-        <p id="lightP"><span class="k">Leichter</span><span id="light"></span></p>
       </div>
 
       <div class="ctrl">
@@ -67,6 +60,16 @@
         <button class="tog" id="tSpeech" type="button" aria-pressed="false"><i></i>Ansage</button>
         <button class="btn" id="reset" type="button">Neustart</button>
       </div>
+      <div class="explain" id="explain">
+        <a class="vid" id="vid" href="#" target="_blank" rel="noopener">
+          <span class="play" aria-hidden="true"></span>
+          <span><b id="vidt">Video ansehen</b><span id="vids"></span></span>
+        </a>
+        <p><span class="k">So geht's</span><span id="how"></span></p>
+        <p id="focusP"><span class="k">Darauf achten</span><span id="focus"></span></p>
+        <p id="lightP"><span class="k">Leichter</span><span id="light"></span></p>
+      </div>
+
       <div class="keys">Leertaste: Start/Pause · ← →: Abschnitt zurück/weiter</div>
     </section>
 
@@ -77,9 +80,9 @@
     </aside>
   </div>
 </div>
-<script src="assets/figure.js?v=36"></script>
-<script src="assets/figures.js?v=36"></script>
-<script src="assets/clips.js?v=36"></script>
-<script src="assets/timer.js?v=36"></script>
+<script src="assets/figure.js?v=37"></script>
+<script src="assets/figures.js?v=37"></script>
+<script src="assets/clips.js?v=37"></script>
+<script src="assets/timer.js?v=37"></script>
 </body>
 </html>
