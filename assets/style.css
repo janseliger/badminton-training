@@ -258,3 +258,14 @@ body.training .name{text-wrap:balance}
   body.training .ctrl{gap:6px;flex-wrap:nowrap}body.training .ctrl .tog{font-size:12px;gap:5px;padding:6px 2px}
   body.training .ctrl .btn{padding:6px 10px}body.training .ctrl #reset{font-size:14px}
 }
+
+/* Eigene Zeiten */
+.tune{display:grid;gap:8px;border-top:1px solid var(--line);padding-top:12px}
+.tune h3{margin:0;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.tune p{margin:0;font-size:14px}
+.tune ul{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.plan .tune li{display:flex;justify-content:space-between;gap:10px;font-size:14px;background:var(--rest-soft);border-radius:5px;padding:6px 10px}
+.tune li b{white-space:nowrap;font-variant-numeric:tabular-nums}
+.tunebtns{display:flex;flex-wrap:wrap;gap:8px}
+.tunebtns .btn{font-size:16px;min-height:40px;padding:6px 14px}
+.tunebtns .btn.main{min-width:0;background:var(--work);border-color:var(--work)}

@@ -11,7 +11,7 @@
 
   window.WORKOUT = w => start(w);
   const sc = document.createElement("script");
-  sc.src = "workouts/" + id + ".js?v=25";
+  sc.src = "workouts/" + id + ".js?v=39";
   sc.onerror = () => fail("Diese Einheit gibt es nicht.");
   document.head.appendChild(sc);
 
@@ -28,6 +28,15 @@
     document.title = W.title;
     $("title").textContent = W.title;
 
+    /* Eigene Zeiten: Die App merkt sich, wann eine Übung oder Pause mit „Weiter“ vorzeitig beendet wurde,
+       und schlägt daraus kürzere Zeiten vor. Gespeichert nur auf diesem Gerät. */
+    const LK = "bt-log:" + W.id, AK = "bt-adj:" + W.id;
+    const load = k => { try { return JSON.parse(localStorage.getItem(k)) || {}; } catch (e) { return {}; } };
+    const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+    let LOG = load(LK); const ADJ = load(AK);
+    const wKey = s => "w:" + (s.fig || s.n), pKey = p => "p:" + p.name;
+    const keyOf = e => e.type === "work" ? wKey(e.s) : (e.adj ? pKey(e.p) : null);
+
     /* Zeitleiste */
     const TL = [], PLAN = [];
     W.parts.forEach((p, pi) => {
@@ -35,13 +44,13 @@
       PLAN.push({ part: p, items: [] });
       for (let r = 1; r <= rounds; r++) {
         p.steps.forEach((s, si) => {
-          let dur = p.prep, label = p.prep >= 30 ? "Pause" : "Wechsel";
-          if (TL.length === 0) { dur = 20; label = "Bereit machen"; }
-          else if (si === 0 && r > 1) { dur = p.roundRest || 60; label = "Rundenpause"; }
+          let dur = ADJ[pKey(p)] || p.prep, label = p.prep >= 30 ? "Pause" : "Wechsel", adj = true;
+          if (TL.length === 0) { dur = 20; label = "Bereit machen"; adj = false; }
+          else if (si === 0 && r > 1) { dur = p.roundRest || 60; label = "Rundenpause"; adj = false; }
           else if (si === 0) { label = "Pause"; }
           const i0 = TL.length;
-          TL.push({ type: "prep", dur, s, p, r, rounds, label });
-          TL.push({ type: "work", dur: s.work || p.work, s, p, r, rounds });
+          TL.push({ type: "prep", dur, s, p, r, rounds, label, adj });
+          TL.push({ type: "work", dur: ADJ[wKey(s)] || s.work || p.work, s, p, r, rounds });
           if (r === 1) PLAN[pi].items.push({ s, idx: i0 });
         });
       }
@@ -55,7 +64,30 @@
       ". Die Figur zeigt die Bewegung schematisch, der orange Ring die Stelle, auf die man achtet. Mit „Video“ läuft der Ausschnitt aus dem Originalvideo. Tipp dafür: Seite ein, zwei Minuten vorher öffnen, dann ist die YouTube-Werbung durch.";
 
     const dur = x => x < 60 ? `${x} Sek.` : (x % 60 ? fmt(x) + " Min." : `${x / 60} Min.`);
-    const stepTime = (s, p) => { const w = s.work || p.work; return (p.rounds > 1 ? `${p.rounds} × ` : "") + dur(w); };
+    const stepTime = (s, p) => { const w = ADJ[wKey(s)] || s.work || p.work; return (p.rounds > 1 ? `${p.rounds} × ` : "") + dur(w) + (ADJ[wKey(s)] ? " *" : ""); };
+    const planned = k => { const e = TL.find(x => keyOf(x) === k); return e ? e.dur : 0; };
+    const nameOf = k => { const e = TL.find(x => keyOf(x) === k); return !e ? k : e.type === "work" ? e.s.n : `Pausen dazwischen (${e.p.name})`; };
+    function suggestions() {
+      const out = [];
+      Object.entries(LOG).forEach(([k, a]) => {
+        const pl = planned(k); if (!pl || !a.some(x => x < pl - 2)) return;
+        const last = a.slice(-4).slice().sort((x, y) => x - y), med = last[Math.floor((last.length - 1) / 2)];
+        const sug = Math.max(10, Math.ceil(med / 5) * 5);
+        if (sug <= pl - 5) out.push({ k, pl, sug, n: a.filter(x => x < pl - 2).length });
+      });
+      return out;
+    }
+    function renderTune() {
+      const sg = suggestions(), has = Object.keys(ADJ).length > 0, box = $("tune");
+      box.hidden = !sg.length && !has;
+      if (box.hidden) return;
+      $("tuneList").innerHTML = sg.map(x => `<li><span>${esc(nameOf(x.k))}</span><b>${dur(x.pl)} → ${dur(x.sug)}</b></li>`).join("");
+      $("tuneTxt").textContent = sg.length
+        ? "Hier habt ihr vorzeitig auf „Weiter“ gedrückt. Vorschlag für kürzere Zeiten:"
+        : "Diese Einheit läuft mit euren angepassten Zeiten (im Ablauf mit * markiert).";
+      $("tuneApply").hidden = !sg.length; $("tuneReset").hidden = !has;
+      $("tuneCopy").hidden = !has && !sg.length;
+    }
 
     /* Ablauf-Liste */
     const box = $("planList");
@@ -170,7 +202,10 @@
       $("alert").hidden = true;
       if (e.type === "done") {
         st.dataset.ph = "done"; $("chip").textContent = "Geschafft"; $("partl").textContent = "";
-        $("lead").textContent = "Gut gemacht"; $("name").textContent = "Einheit beendet"; $("dose").textContent = `${Math.round(TOTAL / 60)} Minuten`;
+        $("lead").textContent = "Gut gemacht"; $("name").textContent = "Einheit beendet";
+        const ns = suggestions().length;
+        $("dose").textContent = `${Math.round(TOTAL / 60)} Minuten` + (ns ? ` · ${ns} Zeiten können kürzer, Vorschlag im Ablauf` : "");
+        renderTune();
         $("explain").hidden = true; $("media").hidden = true; $("nextl").hidden = true; setTraining(false); $("num").textContent = "✓"; $("ringsub").textContent = "";
         $("play").textContent = "Start"; running = false;
         Object.values(P).forEach(r => { try { r.ok && r.yt.pauseVideo(); } catch (err) {} });
@@ -211,7 +246,7 @@
     }
     function markPlan() {
       const e = TL[idx];
-      document.querySelectorAll(".plan li").forEach(li => {
+      document.querySelectorAll("#planList li").forEach(li => {
         const i = +li.dataset.idx, cur = e.s && TL[i].s === e.s;
         li.classList.toggle("cur", !!cur);
         li.classList.toggle("past", !cur && (e.type === "done" || (i < idx && !(e.p === TL[i].p && e.r > 1))));
@@ -225,7 +260,15 @@
       $("elapsed").textContent = fmt(el); $("remainTotal").textContent = "noch " + fmt(TOTAL - el);
       $("pbar").style.width = (el / TOTAL * 100) + "%";
     }
+    function note(e, used) {
+      const k = keyOf(e); if (!k) return;
+      (LOG[k] = LOG[k] || []).push(Math.round(used)); LOG[k] = LOG[k].slice(-8); save(LK, LOG);
+    }
     function go(i, auto) {
+      const pe = TL[idx], used = pe.dur - rem;
+      if (document.body.classList.contains("training") && i === idx + 1 && (pe.type === "work" || pe.type === "prep")) {
+        if (auto) note(pe, pe.dur); else if (used >= 3) note(pe, used);
+      }
       idx = Math.max(0, Math.min(TL.length - 1, i)); rem = TL[idx].dur; swDone = false; lastSec = null; render();
       const e = TL[idx];
       if (!auto) return;
@@ -263,7 +306,7 @@
     $("play").addEventListener("click", toggle);
     $("next").addEventListener("click", () => go(idx + 1));
     $("prev").addEventListener("click", () => { const e = TL[idx]; if (e.dur - rem > 3) go(idx); else go(idx - 1); });
-    $("reset").addEventListener("click", () => { running = false; $("play").textContent = "Start"; setTraining(false); go(0); scrollTo(0, 0); });
+    $("reset").addEventListener("click", () => { running = false; $("play").textContent = "Start"; setTraining(false); go(0); renderTune(); scrollTo(0, 0); });
     tog($("tHow"), on => document.body.classList.toggle("showhow", on));
     function tog(btn, set) { btn.addEventListener("click", () => { const on = btn.getAttribute("aria-pressed") !== "true"; btn.setAttribute("aria-pressed", on); set(on); }); }
     tog($("tSound"), on => sound = on);
@@ -275,6 +318,17 @@
       else if (ev.key === "ArrowLeft") go(idx - 1);
     });
 
+    $("tuneApply").addEventListener("click", () => {
+      suggestions().forEach(x => { ADJ[x.k] = x.sug; LOG[x.k] = []; });
+      save(AK, ADJ); save(LK, LOG); location.reload();
+    });
+    $("tuneReset").addEventListener("click", () => { save(AK, {}); save(LK, {}); location.reload(); });
+    $("tuneCopy").addEventListener("click", () => {
+      const txt = W.title + " – angepasste Zeiten:\n" + [...Object.entries(ADJ).map(([k, v]) => `${nameOf(k)}: ${v} Sek.`),
+        ...suggestions().map(x => `${nameOf(x.k)}: Vorschlag ${x.sug} Sek. statt ${x.pl}`)].join("\n");
+      try { navigator.clipboard.writeText(txt).then(() => { $("tuneCopy").textContent = "Kopiert"; }); } catch (e) {}
+    });
+    renderTune();
     $("mFig").setAttribute("aria-pressed", mode === "fig"); $("mVid").setAttribute("aria-pressed", mode === "vid");
     if (mode === "vid") loadYT();
     render(); requestAnimationFrame(frame);
