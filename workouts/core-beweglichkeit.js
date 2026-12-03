@@ -17,7 +17,7 @@ WORKOUT({
   },
   parts: [
     { name: "Mobilisation", prep: 15, steps: [
-      { n: "Ankommen im Fersensitz", fig: "fersensitz", work: 60, dose: "6 Atemzüge, dann 3 Hüftstreckungen", v: { k: "MOB", t: 22, e: 40 },
+      { n: "Ankommen im Fersensitz", fig: "fersensitz", work: 75, dose: "6 Atemzüge, dann 3 Hüftstreckungen", v: { k: "MOB", t: 22, e: 40 },
         how: "Auf die Fersen setzen, Hände auf die Oberschenkel. Durch die Nase in Bauch und Flanken einatmen, lang ausatmen. Zum Schluss dreimal langsam die Hüfte nach vorn strecken und zurück in den Fersensitz.",
         focus: "Ausatmen länger als einatmen. Das ist die Grundspannung für den Core-Teil." },
       { n: "Sprunggelenk im Kniestand", fig: "sprunggelenk", work: 80, dose: "3× je Seite nach vorn, 3× je Seite zur Seite", v: { k: "MOB", t: 28, e: 133 },
@@ -29,7 +29,7 @@ WORKOUT({
       { n: "90/90 ohne Hände", fig: "9090-frei", work: 45, dose: "6 Wechsel", v: { k: "MOB", t: 180, e: 233 },
         how: "Dieselbe Bewegung, die Hände lösen sich vom Boden.",
         focus: "Fersen bleiben am Platz. Rücken beim Wechsel nicht rund machen.", light: "Eine Hand hinten aufstützen." },
-      { n: "90/90 mit Hüftstreckung", fig: "9090-streck", work: 60, dose: "4× je Seite", v: { k: "MOB", t: 233, e: 291 },
+      { n: "90/90 mit Hüftstreckung", fig: "9090-streck", work: 75, dose: "4× je Seite", v: { k: "MOB", t: 233, e: 291 },
         how: "In jeder 90/90-Position aus der Hüfte hoch in den Kniestand drücken, wieder absenken, Seite wechseln.",
         focus: "Langsam hoch, langsam runter, aufrecht bleiben." },
       { n: "Tiefer Ausfallschritt mit Rotation", fig: "ausfall-rotation", work: 120, sw: 60, dose: "je Seite: 30 Sek. sinken, dann 6 Rotationen", v: { k: "MOB", t: 291, e: 432 },
@@ -39,7 +39,7 @@ WORKOUT({
         how: "Im Schneidersitz die Hände an den Kopf. So weit wie möglich zu einer Seite drehen, den hinteren Ellbogen Richtung Boden führen, hoch. Dreimal hintereinander, jedes Mal etwas weiter drehen, dann Seite wechseln.",
         focus: "Aufrecht bleiben, Brust raus. Diese Drehung braucht man im Hinterfeld und für den Überkopfball in der Rückhandecke." }
     ]},
-    { name: "Core-Circuit", prep: 15, work: 25, rounds: 2, roundRest: 120, workLabel: "Sek. max.", steps: [
+    { name: "Core-Circuit", prep: 15, work: 25, rounds: 2, roundRest: 90, workLabel: "Sek. max.", steps: [
       { n: "Sit-up mit Drehung", fig: "situp-drehung", dose: "6 Wdh.", v: { k: "BI", t: 50, e: 84 },
         how: "Rückenlage, Knie aufgestellt, Schlägerarm zur Decke. Hochkommen und oben zur Seite drehen, langsam ablegen.",
         focus: "Nur so weit hoch, wie es geht.", light: "Nur bis die Schulterblätter abheben." },

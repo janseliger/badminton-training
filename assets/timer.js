@@ -54,6 +54,9 @@
     $("src").innerHTML = "Videos: " + Object.values(VID).map(v => `<a href="https://youtu.be/${esc(v.id)}" target="_blank" rel="noopener">${esc(v.name)}</a>`).join(" · ") +
       ". Die Figur zeigt die Bewegung schematisch, der orange Ring die Stelle, auf die man achtet. Mit „Video“ läuft der Ausschnitt aus dem Originalvideo. Tipp dafür: Seite ein, zwei Minuten vorher öffnen, dann ist die YouTube-Werbung durch.";
 
+    const dur = x => x < 60 ? `${x} Sek.` : (x % 60 ? fmt(x) + " Min." : `${x / 60} Min.`);
+    const stepTime = (s, p) => { const w = s.work || p.work; return (p.rounds > 1 ? `${p.rounds} × ` : "") + dur(w); };
+
     /* Ablauf-Liste */
     const box = $("planList");
     PLAN.forEach(g => {
@@ -64,7 +67,8 @@
       g.items.forEach(it => {
         const li = document.createElement("li"); li.dataset.idx = it.idx;
         li.innerHTML = `<button class="jump" type="button"><span class="jn">${esc(it.s.n)}</span><span class="jd">${esc(it.s.dose)}</span></button>` +
-          `<a class="mini" href="${vurl(it.s.v)}" target="_blank" rel="noopener" aria-label="Video zu ${esc(it.s.n)}">▶ ${fmt(it.s.v.t)}</a>`;
+          `<span class="jt">${esc(stepTime(it.s, g.part))}</span>` +
+          `<a class="mini" href="${vurl(it.s.v)}" target="_blank" rel="noopener" aria-label="Video zu ${esc(it.s.n)} auf YouTube">Video</a>`;
         li.querySelector(".jump").addEventListener("click", () => go(it.idx));
         ol.appendChild(li);
       });
@@ -167,7 +171,7 @@
       if (e.type === "done") {
         st.dataset.ph = "done"; $("chip").textContent = "Geschafft"; $("partl").textContent = "";
         $("lead").textContent = "Gut gemacht"; $("name").textContent = "Einheit beendet"; $("dose").textContent = `${Math.round(TOTAL / 60)} Minuten`;
-        $("explain").hidden = true; $("media").hidden = true; $("num").textContent = "✓"; $("ringsub").textContent = "";
+        $("explain").hidden = true; $("media").hidden = true; $("nextl").hidden = true; setTraining(false); $("num").textContent = "✓"; $("ringsub").textContent = "";
         $("play").textContent = "Start"; running = false;
         Object.values(P).forEach(r => { try { r.ok && r.yt.pauseVideo(); } catch (err) {} });
         markPlan(); update(); return;
@@ -182,6 +186,8 @@
       $("how").textContent = s.how || "";
       $("focus").textContent = s.focus || ""; $("focusP").hidden = !s.focus;
       $("light").textContent = s.light || ""; $("lightP").hidden = !s.light;
+      let nx = null; if (isW) for (let j = idx + 1; j < TL.length; j++) { if (TL[j].type === "work" && TL[j].s !== s) { nx = TL[j]; break; } if (TL[j].type === "done") break; }
+      $("nextl").hidden = !nx; $("nextl").textContent = nx ? "Danach: " + nx.s.n : "";
       const hasFig = !!(fig && s.fig && FIGS[s.fig]);
       const showFig = hasFig && mode === "fig";
       $("figbox").hidden = !showFig; $("player").hidden = showFig || !ytOk;
@@ -239,6 +245,10 @@
       }
       requestAnimationFrame(frame);
     }
+    function setTraining(on) {
+      document.body.classList.toggle("training", on);
+      if (!on) { document.body.classList.remove("showhow"); $("tHow").setAttribute("aria-pressed", "false"); }
+    }
     function toggle() {
       if (TL[idx].type === "done") go(0);
       running = !running;
@@ -246,14 +256,15 @@
       if (running) {
         last = performance.now();
         try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); actx.resume(); } catch (e) {}
-        lock();
+        lock(); setTraining(true);
                 if (idx === 0 && rem === TL[0].dur) say("Als Nächstes: " + TL[0].s.n);
       } else { try { wl?.release(); wl = null; } catch (e) {} }
     }
     $("play").addEventListener("click", toggle);
     $("next").addEventListener("click", () => go(idx + 1));
     $("prev").addEventListener("click", () => { const e = TL[idx]; if (e.dur - rem > 3) go(idx); else go(idx - 1); });
-    $("reset").addEventListener("click", () => { running = false; $("play").textContent = "Start"; go(0); });
+    $("reset").addEventListener("click", () => { running = false; $("play").textContent = "Start"; setTraining(false); go(0); scrollTo(0, 0); });
+    tog($("tHow"), on => document.body.classList.toggle("showhow", on));
     function tog(btn, set) { btn.addEventListener("click", () => { const on = btn.getAttribute("aria-pressed") !== "true"; btn.setAttribute("aria-pressed", on); set(on); }); }
     tog($("tSound"), on => sound = on);
     tog($("tSpeech"), on => { speech = on; if (!on) try { speechSynthesis.cancel(); } catch (e) {} });
