@@ -208,56 +208,6 @@ body{margin:0;-webkit-text-size-adjust:100%}
 .nextl{font-size:15px;color:var(--muted);font-weight:500}
 .howbtn,.fsbtn{display:none}
 
-/* Trainingsansicht nach dem Start: nur Uhr, Übung, Video, Tasten */
-body.training .head,body.training .plan,body.training .keys,body.training .viewsw{display:none}
-body.training .explain{display:none}
-body.training.showhow .explain{display:grid}
-body.training .howbtn,body.training .fsbtn{display:inline-flex}
-body.training .wrap{max-width:1400px;padding-top:max(10px,env(safe-area-inset-top,0px))}
-body.training .grid{grid-template-columns:minmax(0,1fr)}
-body.training .stage{box-shadow:inset 0 0 0 2px var(--ph);transition:box-shadow .3s}
-body.training .chip{font-size:17px}
-body.training .name{text-wrap:balance}
-/* Breit oder quer: Video links, große Uhr rechts */
-@media (min-width:861px),(orientation:landscape){
-  body.training .stage{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);grid-template-areas:"prog prog" "media top" "media board" "ctrl ctrl" "explain explain";align-items:start;gap:14px 24px}
-  body.training .prog{grid-area:prog}body.training .top{grid-area:top;align-self:end}
-  body.training .media{grid-area:media;margin:0}body.training .stage>.ctrl{grid-area:ctrl}body.training .explain{grid-area:explain}
-  body.training .board{grid-area:board;grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center;gap:14px}
-  body.training .info{justify-items:center}body.training .alert{justify-self:center}
-  body.training .ring{width:clamp(120px,min(24vw,38svh),300px)}
-  body.training .ring .num{font-size:clamp(48px,min(9vw,14svh),120px)}
-  body.training .name{font-size:clamp(24px,3.4vw,46px);hyphens:manual;overflow-wrap:normal}
-  body.training .dose{font-size:clamp(17px,2vw,26px);line-height:1.25}
-  body.training .figbox{width:min(100%,calc((100svh - 190px)*16/9));justify-self:center}
-}
-@media (orientation:landscape) and (max-height:520px){
-  body.training .ring{width:clamp(90px,30svh,140px)}body.training .ring .num{font-size:clamp(36px,12svh,56px)}
-  body.training .board{grid-template-columns:auto minmax(0,1fr);text-align:left;justify-items:start}body.training .info{justify-items:start}
-  body.training .name{font-size:22px}body.training .lead{display:none}
-  body.training .figbox{width:min(100%,calc((100svh - 120px)*16/9))}
-}
-/* Handy hochkant: Uhr groß oben, Video, Tasten */
-@media (max-width:860px) and (orientation:portrait){
-  body.training .ring{width:min(42vw,200px)}body.training .ring .num{font-size:min(17vw,84px)}
-  body.training .name{font-size:clamp(24px,6.5vw,40px)}
-  body.training .dose{font-size:clamp(17px,4.5vw,24px);line-height:1.25}
-}
-@media (max-width:560px){
-  .plan .jt{font-size:12px}
-  body.training .ctrl{grid-template-columns:repeat(6,minmax(0,1fr))}
-  body.training .ctrl .btn{grid-column:span 2}
-  body.training .ctrl .tog{grid-row:2;grid-column:span 2;font-size:13px;gap:6px;justify-content:center}
-  body.training .ctrl #reset{grid-row:3;grid-column:2/span 4;min-height:38px;font-size:15px}
-  body.training .ring{width:min(36vw,150px)}body.training .ring .num{font-size:min(14vw,62px)}
-  body.training .name{font-size:clamp(22px,6.4vw,30px);hyphens:manual;overflow-wrap:normal}
-  body.training .dose{font-size:17px}
-  body.training .board{align-items:center}
-}
-@media (orientation:landscape) and (max-height:520px){
-  body.training .ctrl{gap:6px;flex-wrap:nowrap}body.training .ctrl .tog{font-size:12px;gap:5px;padding:6px 2px}
-  body.training .ctrl .btn{padding:6px 10px}body.training .ctrl #reset{font-size:14px}
-}
 
 /* Eigene Zeiten */
 .tune{display:grid;gap:8px;border-top:1px solid var(--line);padding-top:12px}
@@ -270,9 +220,101 @@ body.training .name{text-wrap:balance}
 .tunebtns .btn{font-size:16px;min-height:40px;padding:6px 14px}
 .tunebtns .btn.main{min-width:0;background:var(--work);border-color:var(--work)}
 
-/* Trainingsansicht füllt den Bildschirm */
-body.training{background:var(--surface)}
-body.training .wrap{padding-block:max(8px,env(safe-area-inset-top,0px)) max(8px,env(safe-area-inset-bottom,0px));min-height:100svh;align-content:stretch}
-body.training .stage{min-height:calc(100svh - 16px);align-content:space-between}
-:fullscreen body.training .wrap,body.training:fullscreen .wrap{min-height:100vh}
-@media (max-width:560px){body.training .ctrl .fsbtn{grid-row:3;grid-column:span 2}body.training .ctrl #reset{grid-column:3/span 4}}
+
+/* Phasenfarben für die Trainingsansicht: klar unterscheidbar, auch aus Abstand */
+:root{--p-work:#15803d;--p-work-soft:#dcfce7;--p-rest:#c2410c;--p-rest-soft:#ffedd5;--p-switch:#1d4ed8;--p-switch-soft:#dbeafe;--on-ph:#ffffff}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--p-work:#22c55e;--p-work-soft:#0d2417;--p-rest:#fb923c;--p-rest-soft:#331a0a;--p-switch:#60a5fa;--p-switch-soft:#0e1d38;--on-ph:#06110a}}
+:root[data-theme="dark"]{--p-work:#22c55e;--p-work-soft:#0d2417;--p-rest:#fb923c;--p-rest-soft:#331a0a;--p-switch:#60a5fa;--p-switch-soft:#0e1d38;--on-ph:#06110a}
+
+/* Trainingsansicht nach dem Start: ein fester Bildschirm, nichts verschiebt sich */
+body.training{--ph:var(--p-rest);--ph-soft:var(--p-rest-soft);background:var(--ph-soft);transition:background-color .2s}
+body.training[data-ph="work"],body.training[data-ph="done"]{--ph:var(--p-work);--ph-soft:var(--p-work-soft)}
+body.training[data-ph="switch"]{--ph:var(--p-switch);--ph-soft:var(--p-switch-soft)}
+body.training .head,body.training .plan,body.training .keys,body.training .viewsw,body.training .explain{display:none}
+body.training .howbtn,body.training .fsbtn{display:inline-flex}
+body.training .wrap{max-width:none;min-height:100svh;padding:max(10px,env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) max(10px,env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px));display:block}
+body.training .grid{display:block}
+body.training .stage{--ph:inherit;--ph-soft:inherit;background:none;box-shadow:none;padding:0;height:calc(100svh - 20px);
+  grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto minmax(0,1fr) auto;
+  grid-template-areas:"top" "prog" "board" "media" "ctrl";gap:12px}
+body.training .top{grid-area:top;background:var(--ph);color:var(--on-ph);border-radius:8px;padding:8px 16px;min-height:52px;flex-wrap:nowrap;transition:background-color .2s}
+body.training .chip{background:none;color:inherit;padding:0;font-size:clamp(22px,3.4vw,34px);letter-spacing:.08em}
+body.training .partl{color:inherit;opacity:.9;font-size:clamp(13px,1.6vw,17px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-left:auto}
+body.training .prog{grid-area:prog;padding:0 2px}
+body.training .bar{height:8px;background:color-mix(in srgb,var(--ph) 18%,transparent)}
+body.training .prog .row{color:var(--ink);font-weight:600}
+body.training .board{grid-area:board;position:relative;padding:0;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center}
+body.training .ring{width:min(36vw,170px)}
+body.training .ring circle{stroke-width:13}
+body.training .ring .bgc{stroke:color-mix(in srgb,var(--ph) 20%,transparent)}
+body.training .ring .num{color:var(--ink);font-size:min(15vw,72px)}
+body.training .ring .sub{color:var(--ink);opacity:.7}
+body.training .info{gap:4px}
+body.training .lead{color:var(--ink);opacity:.75;min-height:1.4em}
+body.training .name{font-size:clamp(22px,6.2vw,34px);line-height:1.08;hyphens:manual;overflow-wrap:normal;text-wrap:balance;
+  display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;min-height:2.16em}
+body.training .dose{color:var(--ink);font-weight:700;font-size:clamp(16px,4.4vw,22px);line-height:1.2;
+  display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;min-height:2.4em}
+body.training .nextl{color:var(--ink);opacity:.75;font-size:14px;min-height:1.4em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.training .nextl[hidden]{display:block!important;visibility:hidden}
+body.training .alert{position:absolute;left:0;right:0;bottom:0;inset:auto 0 0 0;z-index:3;text-align:center;font-size:clamp(24px,4vw,40px);padding:10px;background:var(--p-switch);color:#fff;border-radius:8px;box-shadow:0 6px 20px rgba(0,0,0,.25);animation:pop .3s ease-out}
+@keyframes pop{from{transform:scale(.9);opacity:0}to{transform:none;opacity:1}}
+body.training .media{grid-area:media;margin:0;min-height:0;display:block}
+body.training .figbox{width:100%;height:100%;aspect-ratio:auto;background:none}
+body.training .figbox video,body.training .figbox canvas{width:100%;height:100%;object-fit:contain;background:none;border-radius:8px}
+body.training .player{height:100%;aspect-ratio:auto}
+body.training .stage>.ctrl{grid-area:ctrl;position:static;margin:0;padding:0;background:none}
+body.training .btn{background:var(--surface);border-color:color-mix(in srgb,var(--ph) 35%,var(--line))}
+body.training .btn.main{background:var(--ph);border-color:var(--ph);color:var(--on-ph)}
+body.training .tog{color:var(--ink)}
+body.training .tog[aria-pressed="true"] i{background:var(--ph)}
+/* Anleitung als Einblendung über dem Video */
+body.training.showhow .explain{display:grid;position:fixed;z-index:20;left:max(12px,env(safe-area-inset-left,0px));right:max(12px,env(safe-area-inset-right,0px));top:76px;max-height:55svh;overflow:auto;margin:0;background:var(--surface);box-shadow:0 10px 30px rgba(0,0,0,.25);border:2px solid var(--ph)}
+
+/* Hochkant: Video unten in voller Breite, freier Platz geht an die Uhr */
+@media (orientation:portrait){
+  body.training .stage{grid-template-rows:auto auto minmax(0,1fr) auto auto}
+  body.training .board{align-self:center}
+  body.training .media{aspect-ratio:16/9;width:100%;max-height:42svh;justify-self:center}
+  body.training .ring{width:min(40vw,26svh,300px)}
+  body.training .ring .num{font-size:min(17vw,11svh,130px)}
+  body.training .name{font-size:clamp(22px,min(6.2vw,4.2svh),52px)}
+  body.training .dose{font-size:clamp(16px,min(4.4vw,2.8svh),30px)}
+  body.training .nextl{font-size:clamp(13px,min(3.6vw,2svh),20px)}
+}
+/* Breit oder quer: Video links, Uhr und Übung rechts */
+@media (min-width:861px),(orientation:landscape){
+  body.training .stage{grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto;
+    grid-template-areas:"top top" "prog prog" "media board" "ctrl ctrl";gap:12px 24px}
+  body.training .board{grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center;align-content:center;align-self:stretch;gap:12px}
+  body.training .info{justify-items:center;width:100%}
+  body.training .ring{width:clamp(110px,min(22vw,34svh),300px)}
+  body.training .ring .num{font-size:clamp(44px,min(8.5vw,13svh),116px)}
+  body.training .name{font-size:clamp(22px,min(3.2vw,5.5svh),46px)}
+  body.training .dose{font-size:clamp(16px,min(1.9vw,3.2svh),26px)}
+  body.training .nextl{font-size:clamp(13px,1.4vw,17px)}
+  body.training .alert{inset:auto 0 0 0}
+}
+/* Handy quer: wenig Höhe */
+@media (orientation:landscape) and (max-height:520px){
+  body.training .stage{gap:6px 16px}
+  body.training .top{min-height:40px;padding:4px 12px}body.training .chip{font-size:20px}
+  body.training .prog .row{display:none}
+  body.training .board{grid-template-columns:auto minmax(0,1fr);justify-items:start;text-align:left;gap:10px}
+  body.training .info{justify-items:start}
+  body.training .lead{display:none}
+  body.training .ring{width:clamp(80px,28svh,130px)}body.training .ring .num{font-size:clamp(32px,11svh,54px)}
+  body.training .name{font-size:20px}body.training .dose{font-size:15px}body.training .nextl{font-size:12px}
+  body.training .ctrl{gap:6px;flex-wrap:nowrap}body.training .ctrl .tog{font-size:12px;gap:5px;padding:4px 2px}
+  body.training .ctrl .btn{min-height:40px;padding:4px 10px;font-size:15px}body.training .ctrl .btn.main{min-width:96px}
+  body.training .alert{font-size:22px;padding:6px}
+}
+/* Handy hochkant: Tasten in drei Reihen */
+@media (max-width:560px) and (orientation:portrait){
+  body.training .ctrl{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+  body.training .ctrl .btn{grid-column:span 2;padding:8px 4px;font-size:16px}
+  body.training .ctrl .tog{grid-row:2;grid-column:span 2;font-size:13px;gap:6px;justify-content:center;padding:4px 0}
+  body.training .ctrl .fsbtn{grid-row:3}
+  body.training .ctrl #reset{grid-row:3;grid-column:3/span 4;min-height:40px;font-size:15px}
+  body.training .ctrl .spacer{display:none}
+}

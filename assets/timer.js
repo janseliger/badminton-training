@@ -11,7 +11,7 @@
 
   window.WORKOUT = w => start(w);
   const sc = document.createElement("script");
-  sc.src = "workouts/" + id + ".js?v=40";
+  sc.src = "workouts/" + id + ".js?v=41";
   sc.onerror = () => fail("Diese Einheit gibt es nicht.");
   document.head.appendChild(sc);
 
@@ -201,7 +201,7 @@
       const e = TL[idx], st = $("stage");
       $("alert").hidden = true;
       if (e.type === "done") {
-        st.dataset.ph = "done"; $("chip").textContent = "Geschafft"; $("partl").textContent = "";
+        st.dataset.ph = "done"; document.body.dataset.ph = "done"; $("chip").textContent = "Geschafft"; $("partl").textContent = "";
         $("lead").textContent = "Gut gemacht"; $("name").textContent = "Einheit beendet";
         const ns = suggestions().length;
         $("dose").textContent = `${Math.round(TOTAL / 60)} Minuten` + (ns ? ` · ${ns} Zeiten können kürzer, Vorschlag im Ablauf` : "");
@@ -213,7 +213,7 @@
       }
       $("explain").hidden = false; $("media").hidden = false;
       const s = e.s, isW = e.type === "work";
-      st.dataset.ph = isW ? "work" : (e.label === "Wechsel" ? "switch" : "rest");
+      st.dataset.ph = isW ? "work" : (e.label === "Wechsel" ? "switch" : "rest"); document.body.dataset.ph = st.dataset.ph;
       $("chip").textContent = isW ? "Übung" : e.label;
       $("partl").textContent = e.p.name + (e.rounds > 1 ? ` · Runde ${e.r}/${e.rounds}` : "");
       $("lead").textContent = isW ? "Jetzt" : "Als Nächstes";
