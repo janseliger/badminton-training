@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="assets/style.css?v=43">
+<link rel="stylesheet" href="assets/style.css?v=44">
 </head>
 <body>
 <div class="wrap">
@@ -46,14 +46,16 @@
           <button type="button" data-v="1">Zu leicht</button><button type="button" data-v="2">Genau richtig</button><button type="button" data-v="3">Zu schwer</button>
         </div>
       </div>
-      <h3>Und die einzelnen Übungen?</h3>
-      <ol class="sumlist" id="sumList"></ol>
+      <details class="more" id="sumMore">
+        <summary>Einzelne Übungen bewerten <span>(optional)</span></summary>
+        <ol class="sumlist" id="sumList"></ol>
+      </details>
       <label class="note"><span>Notiz (optional)</span><textarea id="sumNote" rows="3" placeholder="z. B. Hollow Rocks für Einsteiger zu schwer, mehr Zeit beim Wechsel"></textarea></label>
       <div class="sumbtns">
-        <button class="btn main" id="sumDone" type="button">Fertig</button>
+        <button class="btn main" id="sumDone" type="button">Fertig &amp; absenden</button>
         <button class="btn" id="sumCopy" type="button">Kopieren</button>
       </div>
-      <p class="saved" id="sumSaved">Wird auf diesem Gerät gespeichert.</p>
+      <p class="saved" id="sumSaved"></p>
     </section>
 
     <section class="stage" id="stage" data-ph="rest" aria-live="polite">
@@ -76,7 +78,7 @@
           <div class="alert" id="alert" hidden>Seite wechseln</div>
           <div class="slot">
             <div class="nextl" id="nextl" hidden></div>
-            <div class="fbq" id="fbq" hidden><span class="q" id="fbqQ"></span>
+            <div class="fbq" id="fbq" hidden><span class="q" id="fbqQ"></span><span class="opt">optional</span>
               <div class="seg" id="fbSeg" role="group" aria-label="Rückmeldung zur letzten Übung">
                 <button type="button" data-v="1">Leicht</button><button type="button" data-v="2">Passt</button><button type="button" data-v="3">Schwer</button>
               </div>
@@ -154,9 +156,10 @@
     </div>
   </div>
 </dialog>
-<script src="assets/figure.js?v=43"></script>
-<script src="assets/figures.js?v=43"></script>
-<script src="assets/clips.js?v=43"></script>
-<script src="assets/timer.js?v=43"></script>
+<script src="assets/config.js?v=44"></script>
+<script src="assets/figure.js?v=44"></script>
+<script src="assets/figures.js?v=44"></script>
+<script src="assets/clips.js?v=44"></script>
+<script src="assets/timer.js?v=44"></script>
 </body>
 </html>

@@ -11,7 +11,7 @@
 
   window.WORKOUT = w => start(w);
   const sc = document.createElement("script");
-  sc.src = "workouts/" + id + ".js?v=43";
+  sc.src = "workouts/" + id + ".js?v=44";
   sc.onerror = () => fail("Diese Einheit gibt es nicht.");
   document.head.appendChild(sc);
 
@@ -298,6 +298,34 @@
       const b = ev.target.closest("button"); if (!b || !fbFor) return;
       const S = sess(), v = +b.dataset.v; S.ex[fbFor] = S.ex[fbFor] === v ? 0 : v; saveFb(); markSeg($("fbSeg"), S.ex[fbFor]);
     });
+    /* Ablage auf dem Server: Google-Tabelle über Apps Script (assets/config.js).
+       Jede fertige Einheit kommt in eine Warteschlange und wird gesendet, sobald Internet da ist. */
+    const URL_FB = (window.BT_CONFIG && BT_CONFIG.feedbackUrl) || "", QK = "bt-outbox";
+    let DEV = ""; try { DEV = localStorage.getItem("bt-device") || ""; if (!DEV) { DEV = Math.random().toString(36).slice(2, 10); localStorage.setItem("bt-device", DEV); } } catch (e) {}
+    const loadQ = () => { try { const a = JSON.parse(localStorage.getItem(QK)); return Array.isArray(a) ? a : []; } catch (e) { return []; } };
+    const saveQ = q => { try { localStorage.setItem(QK, JSON.stringify(q.slice(-50))); } catch (e) {} };
+    function submit(S) {
+      saveFb();
+      const items = PLAN.flatMap(g => g.items.map(it => ({ it, p: g.part })));
+      const pay = { v: 1, id: S.t + "-" + DEV, workout: W.id, title: W.title, date: new Date(S.t).toISOString(), device: DEV,
+        overall: S.all ? ["zu leicht", "genau richtig", "zu schwer"][S.all - 1] : "", note: S.note || "", minutes: Math.round(TOTAL / 60),
+        exercises: items.map(({ it, p }) => { const k = wKey(it.s), sk = S.skip && S.skip[k];
+          return { name: it.s.n, part: p.name, rating: S.ex[k] ? RT[S.ex[k]] : "", planned: TL[it.idx + 1].dur, stoppedAt: sk ? sk[0] : "" }; }),
+        pauses: Object.entries(S.skip || {}).filter(([k]) => k.startsWith("p:")).map(([k, v]) => ({ part: k.slice(2), stoppedAt: v[0], planned: v[1] })) };
+      const q = loadQ().filter(x => x.id !== pay.id); q.push(pay); saveQ(q); flush();
+    }
+    let flushing = false;
+    async function flush() {
+      if (!URL_FB || flushing || !navigator.onLine) return; flushing = true;
+      try {
+        for (const pay of loadQ()) {
+          await fetch(URL_FB, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(pay) });
+          saveQ(loadQ().filter(x => x.id !== pay.id));
+        }
+      } catch (e) {} finally { flushing = false; }
+    }
+    addEventListener("online", flush); flush();
+
     /* Zusammenfassung am Ende */
     function showSummary() {
       const S = sess(); D.body.classList.add("finished");
@@ -309,6 +337,8 @@
         return `<li data-k="${esc(k)}"><span class="sn">${esc(it.s.n)}</span><div class="seg sm" role="group" aria-label="${esc(it.s.n)}">` +
           [1, 2, 3].map(v => `<button type="button" data-v="${v}" aria-pressed="${S.ex[k] === v}">${["Leicht", "Passt", "Schwer"][v - 1]}</button>`).join("") + `</div></li>`; }).join("");
       $("sumNote").value = S.note || ""; $("sumCopy").textContent = "Kopieren";
+      $("sumMore").open = Object.values(S.ex).some(Boolean);
+      $("sumSaved").textContent = URL_FB ? "Wird auf diesem Gerät gespeichert und mit „Fertig“ anonym an die Auswertung gesendet." : "Wird auf diesem Gerät gespeichert.";
       scrollTo(0, 0);
     }
     $("sumList").addEventListener("click", ev => {
@@ -317,7 +347,7 @@
     });
     $("allSeg").addEventListener("click", ev => { const b = ev.target.closest("button"); if (!b) return; const S = sess(); S.all = S.all === +b.dataset.v ? 0 : +b.dataset.v; saveFb(); markSeg($("allSeg"), S.all); });
     $("sumNote").addEventListener("input", () => { sess().note = $("sumNote").value.slice(0, 2000); saveFb(); });
-    $("sumDone").addEventListener("click", () => { D.body.classList.remove("finished"); SESS = null; go(0); buildPlan(); renderTune(); markPlan(); scrollTo(0, 0); });
+    $("sumDone").addEventListener("click", () => { submit(sess()); D.body.classList.remove("finished"); SESS = null; go(0); buildPlan(); renderTune(); markPlan(); scrollTo(0, 0); });
     $("sumCopy").addEventListener("click", () => {
       const S = sess(), by = v => PLAN.flatMap(g => g.items).filter(it => S.ex[wKey(it.s)] === v).map(it => it.s.n);
       const lines = [`${W.title} – ${new Date(S.t).toLocaleDateString("de-DE")}`];
@@ -349,6 +379,7 @@
     function note(e, used) {
       const k = keyOf(e); if (!k) return;
       (LOG[k] = LOG[k] || []).push(Math.round(used)); LOG[k] = LOG[k].slice(-8); save(LK, LOG);
+      if (used < e.dur - 2) { const S = sess(); (S.skip = S.skip || {})[k] = [Math.round(used), e.dur]; }
     }
     function go(i, auto) {
       const pe = TL[idx], used = pe.dur - rem;
