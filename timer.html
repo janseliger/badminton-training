@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="assets/style.css?v=41">
+<link rel="stylesheet" href="assets/style.css?v=43">
 </head>
 <body>
 <div class="wrap">
@@ -27,6 +27,35 @@
   </header>
 
   <div class="grid">
+    <section class="intro-card" id="introCard">
+      <div class="hero"><img id="heroImg" src="assets/hero.jpg" alt="" width="1200" height="675"></div>
+      <div class="intro-body">
+        <div class="facts" id="facts"></div>
+        <div class="parts" id="parts"></div>
+        <button class="btn main big" id="bigStart" type="button">Training starten</button>
+        <p class="hint">Tippe auf eine Übung, um sie vorher anzuschauen.</p>
+      </div>
+    </section>
+
+    <section class="summary" id="summary">
+      <h2 id="sumTitle">Geschafft!</h2>
+      <p class="sumsub" id="sumSub"></p>
+      <div class="fbq big">
+        <span class="q">Wie war die Einheit insgesamt?</span>
+        <div class="seg" id="allSeg" role="group" aria-label="Gesamteindruck">
+          <button type="button" data-v="1">Zu leicht</button><button type="button" data-v="2">Genau richtig</button><button type="button" data-v="3">Zu schwer</button>
+        </div>
+      </div>
+      <h3>Und die einzelnen Übungen?</h3>
+      <ol class="sumlist" id="sumList"></ol>
+      <label class="note"><span>Notiz (optional)</span><textarea id="sumNote" rows="3" placeholder="z. B. Hollow Rocks für Einsteiger zu schwer, mehr Zeit beim Wechsel"></textarea></label>
+      <div class="sumbtns">
+        <button class="btn main" id="sumDone" type="button">Fertig</button>
+        <button class="btn" id="sumCopy" type="button">Kopieren</button>
+      </div>
+      <p class="saved" id="sumSaved">Wird auf diesem Gerät gespeichert.</p>
+    </section>
+
     <section class="stage" id="stage" data-ph="rest" aria-live="polite">
       <div class="prog">
         <div class="bar"><i id="pbar"></i></div>
@@ -45,7 +74,14 @@
           <h2 class="name" id="name"></h2>
           <div class="dose" id="dose"></div>
           <div class="alert" id="alert" hidden>Seite wechseln</div>
-          <div class="nextl" id="nextl" hidden></div>
+          <div class="slot">
+            <div class="nextl" id="nextl" hidden></div>
+            <div class="fbq" id="fbq" hidden><span class="q" id="fbqQ"></span>
+              <div class="seg" id="fbSeg" role="group" aria-label="Rückmeldung zur letzten Übung">
+                <button type="button" data-v="1">Leicht</button><button type="button" data-v="2">Passt</button><button type="button" data-v="3">Schwer</button>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -67,7 +103,7 @@
         <button class="tog" id="tSpeech" type="button" aria-pressed="false"><i></i>Ansage</button>
         <button class="tog fsbtn" id="tFs" type="button" aria-pressed="false"><i></i>Vollbild</button>
         <button class="tog howbtn" id="tHow" type="button" aria-pressed="false"><i></i>Anleitung</button>
-        <button class="btn" id="reset" type="button">Neustart</button>
+        <button class="btn" id="reset" type="button">Beenden</button>
       </div>
       <div class="explain" id="explain">
         <a class="vid" id="vid" href="#" target="_blank" rel="noopener">
@@ -84,7 +120,6 @@
 
     <aside class="plan">
       <h2>Ablauf</h2>
-      <div id="planList"></div>
       <div class="tune" id="tune" hidden>
         <h3>Eure Zeiten</h3>
         <p id="tuneTxt"></p>
@@ -95,13 +130,33 @@
           <button class="btn" id="tuneCopy" type="button">Kopieren</button>
         </div>
       </div>
+      <div id="planList"></div>
       <p class="src" id="src"></p>
     </aside>
   </div>
 </div>
-<script src="assets/figure.js?v=41"></script>
-<script src="assets/figures.js?v=41"></script>
-<script src="assets/clips.js?v=41"></script>
-<script src="assets/timer.js?v=41"></script>
+
+<dialog class="sheet" id="sheet" aria-labelledby="shName">
+  <div class="sheet-in">
+    <div class="sheet-media"><video id="shVid" muted playsinline loop autoplay preload="none"></video></div>
+    <div class="sheet-body">
+      <div class="sheet-head">
+        <div><h2 id="shName"></h2><div class="sheet-dose" id="shDose"></div></div>
+        <button class="x" id="shClose" type="button" aria-label="Schließen">✕</button>
+      </div>
+      <p><span class="k">So geht's</span><span id="shHow"></span></p>
+      <p id="shFocusP"><span class="k">Darauf achten</span><span id="shFocus"></span></p>
+      <p id="shLightP"><span class="k">Leichter</span><span id="shLight"></span></p>
+      <div class="sheet-btns">
+        <button class="btn main" id="shStart" type="button">Ab hier starten</button>
+        <a class="btn" id="shYT" href="#" target="_blank" rel="noopener">Original auf YouTube</a>
+      </div>
+    </div>
+  </div>
+</dialog>
+<script src="assets/figure.js?v=43"></script>
+<script src="assets/figures.js?v=43"></script>
+<script src="assets/clips.js?v=43"></script>
+<script src="assets/timer.js?v=43"></script>
 </body>
 </html>

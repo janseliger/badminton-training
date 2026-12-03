@@ -11,7 +11,7 @@
 
   window.WORKOUT = w => start(w);
   const sc = document.createElement("script");
-  sc.src = "workouts/" + id + ".js?v=41";
+  sc.src = "workouts/" + id + ".js?v=43";
   sc.onerror = () => fail("Diese Einheit gibt es nicht.");
   document.head.appendChild(sc);
 
@@ -89,23 +89,67 @@
       $("tuneCopy").hidden = !has && !sg.length;
     }
 
+    /* Rückmeldung: nach jeder Übung kurz „leicht / passt / schwer“, am Ende Gesamteindruck und Notiz.
+       Gespeichert nur auf diesem Gerät (letzte 30 Durchläufe). */
+    const FK = "bt-fb:" + W.id, RT = { 1: "zu leicht", 2: "passt", 3: "zu schwer" };
+    let HIST = (() => { try { const a = JSON.parse(localStorage.getItem(FK)); return Array.isArray(a) ? a : []; } catch (e) { return []; } })();
+    let SESS = null;
+    function sess() { if (!SESS) SESS = { t: Date.now(), ex: {}, all: 0, note: "" }; return SESS; }
+    function saveFb() { if (SESS && !HIST.includes(SESS)) { HIST.push(SESS); HIST = HIST.slice(-30); } try { localStorage.setItem(FK, JSON.stringify(HIST)); } catch (e) {} }
+    const lastRating = k => { for (let i = HIST.length - 1; i >= 0; i--) if (HIST[i].ex && HIST[i].ex[k]) return HIST[i].ex[k]; return 0; };
+    const thumb = s => s.fig && window.CLIPS && CLIPS[s.fig] ? `assets/thumbs/${s.fig}.jpg` : "";
+
+    /* Übersicht vor dem Start */
+    const nEx = PLAN.reduce((a, g) => a + g.items.length, 0);
+    $("facts").innerHTML = [`<b>${Math.round(TOTAL / 60)}</b> Min.`, `<b>${PLAN.length}</b> Teile`, `<b>${nEx}</b> Übungen`].map(x => `<span>${x}</span>`).join("");
+    if (W.subtitle) $("facts").insertAdjacentHTML("beforeend", `<span class="sub">${esc(W.subtitle)}</span>`);
+    $("parts").innerHTML = PLAN.map(g => {
+      const secs = TL.filter(e => e.p === g.part).reduce((a, e) => a + e.dur, 0);
+      return `<span><i>${esc(g.part.name)}</i><b>${fmt(secs)}</b></span>`;
+    }).join("");
+
     /* Ablauf-Liste */
     const box = $("planList");
-    PLAN.forEach(g => {
-      const d = document.createElement("div"); d.className = "part";
-      const secs = TL.filter(e => e.p === g.part).reduce((a, e) => a + e.dur, 0);
-      d.innerHTML = `<h3><span>${esc(g.part.name)}${g.part.rounds ? ` · ${g.part.rounds} Runden` : ""}</span><em>${fmt(secs)}</em></h3>`;
-      const ol = document.createElement("ol");
-      g.items.forEach(it => {
-        const li = document.createElement("li"); li.dataset.idx = it.idx;
-        li.innerHTML = `<button class="jump" type="button"><span class="jn">${esc(it.s.n)}</span><span class="jd">${esc(it.s.dose)}</span></button>` +
-          `<span class="jt">${esc(stepTime(it.s, g.part))}</span>` +
-          `<a class="mini" href="${vurl(it.s.v)}" target="_blank" rel="noopener" aria-label="Video zu ${esc(it.s.n)} auf YouTube">Video</a>`;
-        li.querySelector(".jump").addEventListener("click", () => go(it.idx));
-        ol.appendChild(li);
+    function buildPlan() {
+      box.innerHTML = "";
+      PLAN.forEach(g => {
+        const d = document.createElement("div"); d.className = "part";
+        const secs = TL.filter(e => e.p === g.part).reduce((a, e) => a + e.dur, 0);
+        d.innerHTML = `<h3><span>${esc(g.part.name)}${g.part.rounds ? ` · ${g.part.rounds} Runden` : ""}</span><em>${fmt(secs)}</em></h3>`;
+        const ol = document.createElement("ol");
+        g.items.forEach(it => {
+          const li = document.createElement("li"); li.dataset.idx = it.idx;
+          const lr = lastRating(wKey(it.s)), th = thumb(it.s);
+          li.innerHTML = `<button class="jump" type="button">` +
+            (th ? `<img class="th" src="${th}" alt="" loading="lazy" width="160" height="90">` : `<span class="th"></span>`) +
+            `<span class="jtxt"><span class="jn">${esc(it.s.n)}</span><span class="jd">${esc(it.s.dose)}</span>` +
+            (lr && lr !== 2 ? `<span class="fbtag r${lr}">zuletzt ${RT[lr]}</span>` : "") + `</span>` +
+            `<span class="jt">${esc(stepTime(it.s, g.part))}</span></button>`;
+          li.querySelector(".jump").addEventListener("click", () => openSheet(it));
+          ol.appendChild(li);
+        });
+        d.appendChild(ol); box.appendChild(d);
       });
-      d.appendChild(ol); box.appendChild(d);
-    });
+    }
+    buildPlan();
+
+    /* Übung vorher ansehen */
+    let sheetIt = null;
+    function openSheet(it) {
+      if (running) { go(it.idx); return; }
+      sheetIt = it; const s = it.s, v = $("shVid"), clip = s.fig && window.CLIPS && CLIPS[s.fig];
+      $("shName").textContent = s.n; $("shDose").textContent = [s.dose, stepTime(s, it.p || TL[it.idx].p)].filter(Boolean).join(" · ");
+      $("shHow").textContent = s.how || ""; $("shFocus").textContent = s.focus || ""; $("shFocusP").hidden = !s.focus;
+      $("shLight").textContent = s.light || ""; $("shLightP").hidden = !s.light;
+      $("shYT").href = vurl(s.v);
+      v.hidden = !clip; if (clip) { v.poster = thumb(s); v.src = clip; const pr = v.play(); pr && pr.catch && pr.catch(() => {}); } else v.removeAttribute("src");
+      const d = $("sheet"); try { d.showModal(); } catch (e) { d.setAttribute("open", ""); }
+    }
+    function closeSheet() { const d = $("sheet"); try { $("shVid").pause(); } catch (e) {} try { d.close(); } catch (e) { d.removeAttribute("open"); } }
+    $("shClose").addEventListener("click", closeSheet);
+    $("sheet").addEventListener("click", ev => { if (ev.target === $("sheet")) closeSheet(); });
+    $("sheet").addEventListener("close", () => { try { $("shVid").pause(); } catch (e) {} });
+    $("shStart").addEventListener("click", () => { const it = sheetIt; closeSheet(); if (it) { go(it.idx); if (!running) toggle(); } });
 
     /* Ton & Ansage */
     let actx = null, sound = true, speech = false;
@@ -206,7 +250,7 @@
         const ns = suggestions().length;
         $("dose").textContent = `${Math.round(TOTAL / 60)} Minuten` + (ns ? ` · ${ns} Zeiten können kürzer, Vorschlag im Ablauf` : "");
         renderTune();
-        $("explain").hidden = true; $("media").hidden = true; $("nextl").hidden = true; setTraining(false); $("num").textContent = "✓"; $("ringsub").textContent = "";
+        $("explain").hidden = true; $("media").hidden = true; $("nextl").hidden = true; $("fbq").hidden = true; setTraining(false); showSummary(); $("num").textContent = "✓"; $("ringsub").textContent = "";
         $("play").textContent = "Start"; running = false;
         Object.values(P).forEach(r => { try { r.ok && r.yt.pauseVideo(); } catch (err) {} });
         markPlan(); update(); return;
@@ -223,6 +267,10 @@
       $("light").textContent = s.light || ""; $("lightP").hidden = !s.light;
       let nx = null; if (isW) for (let j = idx + 1; j < TL.length; j++) { if (TL[j].type === "work" && TL[j].s !== s) { nx = TL[j]; break; } if (TL[j].type === "done") break; }
       $("nextl").hidden = !nx; $("nextl").textContent = nx ? "Danach: " + nx.s.n : "";
+      const pw = !isW && idx > 0 && TL[idx - 1].type === "work" ? TL[idx - 1] : null;
+      fbFor = pw ? wKey(pw.s) : null;
+      $("fbq").hidden = !pw;
+      if (pw) { $("fbqQ").textContent = `Wie war „${pw.s.n}“?`; markSeg($("fbSeg"), SESS && SESS.ex[fbFor]); }
       const hasFig = !!(fig && s.fig && FIGS[s.fig]);
       const showFig = hasFig && mode === "fig";
       $("figbox").hidden = !showFig; $("player").hidden = showFig || !ytOk;
@@ -244,6 +292,44 @@
       if (!showFig) cue(s.v);
       markPlan(); update();
     }
+    let fbFor = null;
+    function markSeg(seg, v) { seg.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.v === v))); }
+    $("fbSeg").addEventListener("click", ev => {
+      const b = ev.target.closest("button"); if (!b || !fbFor) return;
+      const S = sess(), v = +b.dataset.v; S.ex[fbFor] = S.ex[fbFor] === v ? 0 : v; saveFb(); markSeg($("fbSeg"), S.ex[fbFor]);
+    });
+    /* Zusammenfassung am Ende */
+    function showSummary() {
+      const S = sess(); D.body.classList.add("finished");
+      $("sumTitle").textContent = "Geschafft!";
+      $("sumSub").textContent = `${Math.round(TOTAL / 60)} Minuten ${W.title}. Kurze Rückmeldung hilft, die Einheit anzupassen.`;
+      markSeg($("allSeg"), S.all);
+      const items = PLAN.flatMap(g => g.items);
+      $("sumList").innerHTML = items.map(it => { const k = wKey(it.s);
+        return `<li data-k="${esc(k)}"><span class="sn">${esc(it.s.n)}</span><div class="seg sm" role="group" aria-label="${esc(it.s.n)}">` +
+          [1, 2, 3].map(v => `<button type="button" data-v="${v}" aria-pressed="${S.ex[k] === v}">${["Leicht", "Passt", "Schwer"][v - 1]}</button>`).join("") + `</div></li>`; }).join("");
+      $("sumNote").value = S.note || ""; $("sumCopy").textContent = "Kopieren";
+      scrollTo(0, 0);
+    }
+    $("sumList").addEventListener("click", ev => {
+      const b = ev.target.closest("button"), li = ev.target.closest("li"); if (!b || !li) return;
+      const S = sess(), k = li.dataset.k, v = +b.dataset.v; S.ex[k] = S.ex[k] === v ? 0 : v; saveFb(); markSeg(li.querySelector(".seg"), S.ex[k]);
+    });
+    $("allSeg").addEventListener("click", ev => { const b = ev.target.closest("button"); if (!b) return; const S = sess(); S.all = S.all === +b.dataset.v ? 0 : +b.dataset.v; saveFb(); markSeg($("allSeg"), S.all); });
+    $("sumNote").addEventListener("input", () => { sess().note = $("sumNote").value.slice(0, 2000); saveFb(); });
+    $("sumDone").addEventListener("click", () => { D.body.classList.remove("finished"); SESS = null; go(0); buildPlan(); renderTune(); markPlan(); scrollTo(0, 0); });
+    $("sumCopy").addEventListener("click", () => {
+      const S = sess(), by = v => PLAN.flatMap(g => g.items).filter(it => S.ex[wKey(it.s)] === v).map(it => it.s.n);
+      const lines = [`${W.title} – ${new Date(S.t).toLocaleDateString("de-DE")}`];
+      if (S.all) lines.push("Insgesamt: " + ["zu leicht", "genau richtig", "zu schwer"][S.all - 1]);
+      if (by(3).length) lines.push("Zu schwer: " + by(3).join(", "));
+      if (by(1).length) lines.push("Zu leicht: " + by(1).join(", "));
+      if (by(2).length) lines.push("Passt: " + by(2).join(", "));
+      if (S.note) lines.push("Notiz: " + S.note);
+      const sg = suggestions(); if (sg.length) lines.push("Zeiten: " + sg.map(x => `${nameOf(x.k)} ${x.pl} → ${x.sug} Sek.`).join(", "));
+      try { navigator.clipboard.writeText(lines.join("\n")).then(() => { $("sumCopy").textContent = "Kopiert"; }, () => {}); } catch (e) {}
+    });
+    $("bigStart").addEventListener("click", () => { go(0); if (!running) toggle(); });
     function markPlan() {
       const e = TL[idx];
       document.querySelectorAll("#planList li").forEach(li => {
@@ -304,7 +390,7 @@
     function setTraining(on) {
       const was = D.body.classList.contains("training");
       D.body.classList.toggle("training", on);
-      if (on && !was && fsOk) fs(true);
+      if (on && !was) { sess(); if (fsOk) fs(true); }
       if (!on) { D.body.classList.remove("showhow"); $("tHow").setAttribute("aria-pressed", "false"); fs(false); }
     }
     function toggle() {
@@ -321,7 +407,7 @@
     $("play").addEventListener("click", toggle);
     $("next").addEventListener("click", () => go(idx + 1));
     $("prev").addEventListener("click", () => { const e = TL[idx]; if (e.dur - rem > 3) go(idx); else go(idx - 1); });
-    $("reset").addEventListener("click", () => { running = false; $("play").textContent = "Start"; setTraining(false); go(0); renderTune(); scrollTo(0, 0); });
+    $("reset").addEventListener("click", () => { running = false; SESS = null; $("play").textContent = "Start"; setTraining(false); go(0); buildPlan(); renderTune(); markPlan(); scrollTo(0, 0); });
     tog($("tHow"), on => document.body.classList.toggle("showhow", on));
     function tog(btn, set) { btn.addEventListener("click", () => { const on = btn.getAttribute("aria-pressed") !== "true"; btn.setAttribute("aria-pressed", on); set(on); }); }
     tog($("tSound"), on => sound = on);
