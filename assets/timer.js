@@ -11,7 +11,7 @@
 
   window.WORKOUT = w => start(w);
   const sc = document.createElement("script");
-  sc.src = "workouts/" + id + ".js?v=39";
+  sc.src = "workouts/" + id + ".js?v=40";
   sc.onerror = () => fail("Diese Einheit gibt es nicht.");
   document.head.appendChild(sc);
 
@@ -288,9 +288,24 @@
       }
       requestAnimationFrame(frame);
     }
+    /* Vollbild: beim Start automatisch, Schalter in der Trainingsansicht.
+       iPhone kennt kein Vollbild für Webseiten: dort hilft „Zum Home-Bildschirm“ (manifest). */
+    const D = document, fsEl = () => D.fullscreenElement || D.webkitFullscreenElement;
+    const fsOk = !!(D.documentElement.requestFullscreen || D.documentElement.webkitRequestFullscreen);
+    function fs(on) {
+      try {
+        if (on && !fsEl()) { const r = D.documentElement.requestFullscreen ? D.documentElement.requestFullscreen({ navigationUI: "hide" }) : D.documentElement.webkitRequestFullscreen(); r && r.catch && r.catch(() => {}); }
+        else if (!on && fsEl()) { const r = D.exitFullscreen ? D.exitFullscreen() : D.webkitExitFullscreen(); r && r.catch && r.catch(() => {}); }
+      } catch (e) {}
+    }
+    const fsSync = () => $("tFs").setAttribute("aria-pressed", !!fsEl());
+    D.addEventListener("fullscreenchange", fsSync); D.addEventListener("webkitfullscreenchange", fsSync);
+    if (!fsOk) $("tFs").remove();
     function setTraining(on) {
-      document.body.classList.toggle("training", on);
-      if (!on) { document.body.classList.remove("showhow"); $("tHow").setAttribute("aria-pressed", "false"); }
+      const was = D.body.classList.contains("training");
+      D.body.classList.toggle("training", on);
+      if (on && !was && fsOk) fs(true);
+      if (!on) { D.body.classList.remove("showhow"); $("tHow").setAttribute("aria-pressed", "false"); fs(false); }
     }
     function toggle() {
       if (TL[idx].type === "done") go(0);
@@ -328,6 +343,7 @@
         ...suggestions().map(x => `${nameOf(x.k)}: Vorschlag ${x.sug} Sek. statt ${x.pl}`)].join("\n");
       try { navigator.clipboard.writeText(txt).then(() => { $("tuneCopy").textContent = "Kopiert"; }); } catch (e) {}
     });
+    if (fsOk) $("tFs").addEventListener("click", () => fs(!fsEl()));
     renderTune();
     $("mFig").setAttribute("aria-pressed", mode === "fig"); $("mVid").setAttribute("aria-pressed", mode === "vid");
     if (mode === "vid") loadYT();
