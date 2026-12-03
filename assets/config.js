@@ -4,5 +4,5 @@
  * gesendet, sobald hier eine Adresse eingetragen ist.
  */
 window.BT_CONFIG = {
-  feedbackUrl: ""
+  feedbackUrl: "https://script.google.com/macros/s/AKfycbxxOY-rLKsXxpwjbSeDCYoCwyGwkBAOJzzINSodB8uDDLPYpsz2cE8K2hG85UphdqKQ/exec"
 };
